@@ -1,5 +1,25 @@
 # 19 — Changelog & upkeep
 
+## 0.2.0 — 2026-12-09
+M01 Foundation vertical slice implemented on empty repo.
+
+Summary: React/Vite/TypeScript app + Supabase migrations with RLS, invitations (token UI, no email), agency/management/member portals, sample gig publication, private storage, synthetic seed (2 agencies, 2 artists in Northline), Swedish aurora UI. Added `22_DESIGN_GUIDELINES.md` and `23_TRACEABILITY.md`.
+
+Affected: `web/**`, `supabase/**`, `scripts/**`, `AGENTS.md` workflow docs, roadmap, decisions, tests, fixtures references.
+
+Security: RLS deny-by-default; portal roles cannot SELECT `gig_internal`/`gig_commercial`; storage gated by document classification + publication.
+
+Tests (executed locally 2026-12-09):
+- `npm run lint` — exit 0 with 3 oxlint warnings (set-state-in-effect / only-export-components)
+- `npm run typecheck` — passed
+- `npm run build` — passed
+- `npm run test:rls` — 10/10 passed (T01–T05, T07–T08 + extras)
+- `npm run test:e2e` — 1/1 passed
+
+Not verified: T06 membership revoke UX, T33 backup/restore, CI pipeline, malware scanning beyond `scan_state` field, production MFA.
+
+Next: M02 Booking CRM or close remaining G1 gaps (revoke + CI).
+
 ## 0.1.0 — 2026-12-09
 Initial proposed knowledge base for Cursor: agency CRM, artist/management portals, tenant and artist authorization, source-backed venue research, anchor-gig route optimization, outreach safeguards, operations, finance, AI contracts, integrations, tests, milestones, synthetic fixtures and sources. No implementation or tests executed; no real artist data. Decisions pending owner review. Technical/legal sources checked at document creation; recheck before connecting services.
 

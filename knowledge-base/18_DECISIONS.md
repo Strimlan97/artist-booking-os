@@ -8,7 +8,9 @@ Status vocabulary: confirmed_context (stated by user), proposed (not approved), 
 | DEC-002 | confirmed_context | CRM + AI venue discovery + route-aware adjacent gigs are key; artist and management require own restricted login/views. |
 | DEC-003 | proposed | Agency tenant, explicit artist memberships; management finance access opt-in; member default no fees. Security before UI. |
 | DEC-004 | proposed | Swedish UI, English code, SEK minor units, Europe/Stockholm. |
-| DEC-005 | proposed | TypeScript/React + Supabase modular monolith; adapt to existing Cursor repo. |
+| DEC-005 | confirmed_context (2026-12-09) | Repo was documentation-only; implemented TypeScript/React/Vite + local Supabase modular monolith per architecture proposal. Remapped local ports to 54331+ to coexist with other Supabase stacks. |
+| DEC-013 | proposed | M01 invitations return one-time token in UI; email delivery remains disabled until authorized. |
+| DEC-014 | proposed | Aurora dark working UI per `22_DESIGN_GUIDELINES.md`; typography/dimensions open for later pass. |
 | DEC-006 | proposed | Five active hours/week target; contribution per active hour north star. |
 | DEC-007 | proposed | 30 min total extra driving default, configurable; schedule/rest/hard constraints override geography. |
 | DEC-008 | proposed | All external commercial messages require exact-payload human approval initially; no autonomous negotiation. |

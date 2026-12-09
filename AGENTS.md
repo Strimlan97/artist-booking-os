@@ -1,6 +1,6 @@
 # Artist Booking OS — instructions for coding agents
 
-Version 0.1.0 | 2026-12-09 | Status: proposed product specification, not implemented.
+Version 0.2.0 | 2026-12-09 | Status: M01 Foundation demo implemented locally; later milestones not started.
 
 ## Mission
 Build a Swedish-first booking agency workspace that lets a part-time booking director close profitable gigs within a target of five active hours per week. Start with one band, architect for multiple artists and agencies. Do not invent business facts, provider access, or signed commercial terms.

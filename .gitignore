@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+web/.env.local
+web/test-results/
+web/fixtures/seed-ids.json
+
+web/playwright-report/
+web/blob-report/
+web/coverage/
+supabase/.branches
+supabase/.temp
+*.log
+.DS_Store

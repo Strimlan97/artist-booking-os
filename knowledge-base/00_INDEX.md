@@ -28,6 +28,8 @@ This is the initial living product and engineering specification, not a finished
 | 19_CHANGELOG.md | Version history and documentation maintenance |
 | 20_FIXTURES.md | Synthetic walkthroughs and expected outcomes |
 | 21_SOURCES.md | Verified technical/legal references |
+| 22_DESIGN_GUIDELINES.md | Aurora visual direction for foundation UI |
+| 23_TRACEABILITY.md | Requirement-to-test status for implemented slices |
 
 ## Kickoff prompt (paste in Cursor)
 
