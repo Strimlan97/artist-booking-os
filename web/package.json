@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:rls": "vitest run tests/rls.authz.test.ts tests/t06.revoke.test.ts",
-    "test:crm": "vitest run tests/m02.crm.test.ts",
+    "test:crm": "vitest run tests/m02.crm.test.ts tests/m02.venues.calendar.test.ts",
     "test:e2e": "playwright test",
     "preview": "vite preview"
   },

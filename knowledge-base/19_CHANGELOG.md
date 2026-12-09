@@ -1,5 +1,22 @@
 # 19 — Changelog & upkeep
 
+## 0.4.0 — 2026-12-09
+M02 venues + agency Kalender slice.
+
+Summary: Minimal `venues` (name, city, address) with agency RLS; nullable `venue_id` on opportunities/gigs (promoter stays separate; legacy text venue still allowed). Owner can create/select/attach venue on Affärer. `artist_calendar` projects confirmed gigs and holds for a selected artist; expired holds are marked and do not occupy the date. Kalender UI uses Europe/Stockholm labels and links back to Affärer/Spelningar. Confirm copies venue address into the gig; publish still logistics-only. Portal/other-agency denied on venues, holds and calendar RPC.
+
+Migration: `20261209220000_m02_venues_calendar.sql`.
+
+Tests executed:
+- `npm run lint` — exit 0 (warnings only)
+- `npm run typecheck` — passed
+- `npm run build` — passed
+- `npm run test:rls` — 19/19 passed
+- `npm run test:crm` — 13/13 passed (prior CRM + venues/calendar)
+- `npm run test:e2e` — 1/1 passed
+
+Still open: contacts, CRM-05 dedupe, booker assignments, T33 backup/restore, CI.
+
 ## 0.3.0 — 2026-12-09
 T06 membership revoke completed; M02 synthetic booking CRM slice added.
 

@@ -3,7 +3,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { account, clientAs, env, loadSeed, type Seed } from './helpers'
+import { account, clientAs, env, loadSeed, uniqueWindow, type Seed } from './helpers'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 async function buildDeal(
@@ -18,8 +18,9 @@ async function buildDeal(
     orgName?: string
   },
 ) {
-  const starts = opts?.startsAt ?? '2027-04-10T19:00:00+02:00'
-  const ends = opts?.endsAt ?? '2027-04-10T21:30:00+02:00'
+  const fallback = uniqueWindow()
+  const starts = opts?.startsAt ?? fallback.startsAt
+  const ends = opts?.endsAt ?? fallback.endsAt
   const org = await owner.rpc('create_organization', {
     p_agency_id: agencyId,
     p_name: opts?.orgName ?? `Promoter ${randomUUID().slice(0, 8)}`,
@@ -83,8 +84,7 @@ describe('M02 CRM booking', () => {
 
   it('T10 happy path: org → opportunity → hold → offer → accept → confirm → publish', async () => {
     const deal = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: '2027-05-01T19:00:00+02:00',
-      endsAt: '2027-05-01T21:30:00+02:00',
+      ...uniqueWindow(),
       orgName: 'Happy Path Promoter',
     })
 
@@ -146,6 +146,7 @@ describe('M02 CRM booking', () => {
   })
 
   it('place_hold rejects already-expired expiry timestamp', async () => {
+    const win = uniqueWindow()
     const org = await ownerA.rpc('create_organization', {
       p_agency_id: seed.ids.agencyA,
       p_name: `Past Hold Org ${Date.now()}`,
@@ -157,15 +158,15 @@ describe('M02 CRM booking', () => {
       p_organization_id: org.data.id,
       p_venue_name: 'Past Hold Venue',
       p_city: 'Örebro',
-      p_proposed_starts_at: '2027-05-08T19:00:00+02:00',
-      p_proposed_ends_at: '2027-05-08T21:30:00+02:00',
+      p_proposed_starts_at: win.startsAt,
+      p_proposed_ends_at: win.endsAt,
       p_next_action_at: new Date(Date.now() + 3600_000).toISOString(),
       p_next_action_label: 'x',
     })
     const hold = await ownerA.rpc('place_hold', {
       p_opportunity_id: opp.data.id,
-      p_starts_at: '2027-05-08T19:00:00+02:00',
-      p_ends_at: '2027-05-08T21:30:00+02:00',
+      p_starts_at: win.startsAt,
+      p_ends_at: win.endsAt,
       p_expires_at: new Date(Date.now() - 60_000).toISOString(),
       p_priority: 'blocking',
     })
@@ -174,8 +175,7 @@ describe('M02 CRM booking', () => {
 
   it('expired hold blocked at confirm', async () => {
     const deal = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: '2027-05-09T19:00:00+02:00',
-      endsAt: '2027-05-09T21:30:00+02:00',
+      ...uniqueWindow(),
       orgName: 'Expire At Confirm',
     })
     await ownerA.rpc('record_offer_acceptance', {
@@ -203,8 +203,7 @@ describe('M02 CRM booking', () => {
 
   it('T12 stale offer revision cannot be confirmed', async () => {
     const deal = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: '2027-05-15T19:00:00+02:00',
-      endsAt: '2027-05-15T21:30:00+02:00',
+      ...uniqueWindow(),
       orgName: 'Stale Offer Promoter',
       feeMinor: 3000000,
     })
@@ -243,17 +242,18 @@ describe('M02 CRM booking', () => {
   })
 
   it('T11 concurrent overlapping confirms: at most one gig', async () => {
-    const windowStart = '2027-06-01T18:00:00+02:00'
-    const windowEnd = '2027-06-01T22:00:00+02:00'
+    const win = uniqueWindow({ durationHours: 4 })
+    const midStart = new Date(new Date(win.startsAt).getTime() + 60 * 60 * 1000).toISOString()
+    const midEnd = new Date(new Date(win.endsAt).getTime() - 60 * 60 * 1000).toISOString()
 
     const deal1 = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: windowStart,
-      endsAt: windowEnd,
+      startsAt: win.startsAt,
+      endsAt: win.endsAt,
       orgName: 'Concurrent A',
     })
     const deal2 = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: '2027-06-01T19:00:00+02:00',
-      endsAt: '2027-06-01T21:00:00+02:00',
+      startsAt: midStart,
+      endsAt: midEnd,
       orgName: 'Concurrent B',
     })
 
@@ -300,8 +300,7 @@ describe('M02 CRM booking', () => {
 
   it('cross-scope: portal and other agency cannot read CRM private tables', async () => {
     const deal = await buildDeal(ownerA, seed.ids.agencyA, seed.ids.artistA1, {
-      startsAt: '2027-07-01T19:00:00+02:00',
-      endsAt: '2027-07-01T21:00:00+02:00',
+      ...uniqueWindow(),
       orgName: 'Private CRM Promoter',
     })
 

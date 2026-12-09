@@ -59,3 +59,14 @@ export function adminClient() {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }
+
+/** Unique Europe/Stockholm evening window so re-runs do not collide with leftover gigs. */
+export function uniqueWindow(opts?: { durationHours?: number; offsetDays?: number }) {
+  const durationHours = opts?.durationHours ?? 2.5
+  const base = Date.UTC(2030, 0, 5, 18, 0, 0) // 19:00 Stockholm (UTC+1 winter)
+  const dayMs = 24 * 60 * 60 * 1000
+  const bump = (opts?.offsetDays ?? 0) * dayMs + Math.floor(Math.random() * 400) * dayMs
+  const start = new Date(base + bump)
+  const end = new Date(start.getTime() + durationHours * 60 * 60 * 1000)
+  return { startsAt: start.toISOString(), endsAt: end.toISOString() }
+}

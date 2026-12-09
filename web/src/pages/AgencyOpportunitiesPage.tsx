@@ -1,15 +1,17 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Shell } from '../components/Shell'
 import { agencyLinks } from '../lib/agencyNav'
 import { supabase } from '../lib/supabase'
 
 type Artist = { id: string; stage_name: string }
 type Org = { id: string; name: string }
+type Venue = { id: string; name: string; city: string; address: string }
 type Opportunity = {
   id: string
   artist_id: string
   organization_id: string
+  venue_id: string | null
   venue_name: string | null
   city: string | null
   proposed_starts_at: string
@@ -30,16 +32,22 @@ type Gig = { id: string; opportunity_id: string | null; title: string; version: 
 
 export function AgencyOpportunitiesPage() {
   const { agencyId = '' } = useParams()
+  const [search] = useSearchParams()
   const [artists, setArtists] = useState<Artist[]>([])
   const [orgs, setOrgs] = useState<Org[]>([])
+  const [venues, setVenues] = useState<Venue[]>([])
   const [opps, setOpps] = useState<Opportunity[]>([])
   const [holds, setHolds] = useState<Hold[]>([])
   const [offers, setOffers] = useState<Offer[]>([])
   const [gigs, setGigs] = useState<Gig[]>([])
   const [orgName, setOrgName] = useState('South Events Demo')
+  const [venueName, setVenueName] = useState('Linkoping Hall Demo')
+  const [venueCity, setVenueCity] = useState('Linköping')
+  const [venueAddress, setVenueAddress] = useState('Demoallén 12')
   const [artistId, setArtistId] = useState('')
   const [orgId, setOrgId] = useState('')
-  const [selectedOpp, setSelectedOpp] = useState('')
+  const [venueId, setVenueId] = useState('')
+  const [selectedOpp, setSelectedOpp] = useState(search.get('opp') ?? '')
   const [feeMinor, setFeeMinor] = useState(4000000)
   const [evidence, setEvidence] = useState('Syntetiskt köparmail: vi accepterar 40 000 SEK fixed.')
   const [message, setMessage] = useState<string | null>(null)
@@ -47,13 +55,18 @@ export function AgencyOpportunitiesPage() {
   const [lastGigId, setLastGigId] = useState<string | null>(null)
 
   async function reload() {
-    const [a, o, opp, h, of, g] = await Promise.all([
+    const [a, o, v, opp, h, of, g] = await Promise.all([
       supabase.from('artists').select('id, stage_name').eq('agency_id', agencyId).order('stage_name'),
       supabase.from('organizations').select('id, name').eq('agency_id', agencyId).order('name'),
       supabase
+        .from('venues')
+        .select('id, name, city, address')
+        .eq('agency_id', agencyId)
+        .order('name'),
+      supabase
         .from('opportunities')
         .select(
-          'id, artist_id, organization_id, venue_name, city, proposed_starts_at, stage, next_action_label, next_action_at',
+          'id, artist_id, organization_id, venue_id, venue_name, city, proposed_starts_at, stage, next_action_label, next_action_at',
         )
         .eq('agency_id', agencyId)
         .order('created_at', { ascending: false }),
@@ -62,25 +75,29 @@ export function AgencyOpportunitiesPage() {
         .from('offers')
         .select('id, opportunity_id, revision, fee_minor, currency, status')
         .eq('agency_id', agencyId),
-      supabase
-        .from('gigs')
-        .select('id, opportunity_id, title, version')
-        .eq('agency_id', agencyId),
+      supabase.from('gigs').select('id, opportunity_id, title, version').eq('agency_id', agencyId),
     ])
     setArtists(a.data ?? [])
     setOrgs(o.data ?? [])
+    setVenues(v.data ?? [])
     setOpps(opp.data ?? [])
     setHolds(h.data ?? [])
     setOffers(of.data ?? [])
     setGigs(g.data ?? [])
     if (!artistId && a.data?.[0]) setArtistId(a.data[0].id)
     if (!orgId && o.data?.[0]) setOrgId(o.data[0].id)
-    if (!selectedOpp && opp.data?.[0]) setSelectedOpp(opp.data[0].id)
+    if (!venueId && v.data?.[0]) setVenueId(v.data[0].id)
+    const fromQuery = search.get('opp')
+    if (fromQuery && (opp.data ?? []).some((x) => x.id === fromQuery)) {
+      setSelectedOpp(fromQuery)
+    } else if (!selectedOpp && opp.data?.[0]) {
+      setSelectedOpp(opp.data[0].id)
+    }
   }
 
   useEffect(() => {
     void reload()
-  }, [agencyId])
+  }, [agencyId, search])
 
   function flashOk(text: string) {
     setMessage(text)
@@ -105,6 +122,20 @@ export function AgencyOpportunitiesPage() {
     await reload()
   }
 
+  async function onCreateVenue(e: FormEvent) {
+    e.preventDefault()
+    const { data, error: err } = await supabase.rpc('create_venue', {
+      p_agency_id: agencyId,
+      p_name: venueName.trim(),
+      p_city: venueCity.trim(),
+      p_address: venueAddress.trim(),
+    })
+    if (err) return flashErr('Kunde inte skapa scen.')
+    flashOk(`Scen skapad: ${data.name}`)
+    setVenueId(data.id)
+    await reload()
+  }
+
   async function onCreateOpportunity(e: FormEvent) {
     e.preventDefault()
     const starts = '2027-03-20T19:00:00+01:00'
@@ -112,8 +143,9 @@ export function AgencyOpportunitiesPage() {
       p_agency_id: agencyId,
       p_artist_id: artistId,
       p_organization_id: orgId,
-      p_venue_name: 'Linkoping Hall Demo',
-      p_city: 'Linköping',
+      p_venue_id: venueId || null,
+      p_venue_name: venueId ? null : 'TBD Venue',
+      p_city: venueId ? null : 'Stockholm',
       p_proposed_starts_at: starts,
       p_proposed_ends_at: '2027-03-20T21:30:00+01:00',
       p_next_action_at: new Date(Date.now() + 86400000).toISOString(),
@@ -124,6 +156,17 @@ export function AgencyOpportunitiesPage() {
     if (err) return flashErr('Kunde inte skapa affär.')
     flashOk('Affär skapad med nästa steg.')
     setSelectedOpp(data.id)
+    await reload()
+  }
+
+  async function onAttachVenue() {
+    if (!selectedOpp) return
+    const { error: err } = await supabase.rpc('set_opportunity_venue', {
+      p_opportunity_id: selectedOpp,
+      p_venue_id: venueId || null,
+    })
+    if (err) return flashErr('Kunde inte koppla scen.')
+    flashOk(venueId ? 'Scen kopplad till affär.' : 'Scen borttagen från affär.')
     await reload()
   }
 
@@ -204,10 +247,13 @@ export function AgencyOpportunitiesPage() {
     archived: 'Arkiverad',
   }
 
+  const venueLabel = (id: string | null) =>
+    id ? (venues.find((v) => v.id === id)?.name ?? 'Scen') : 'Ingen scen'
+
   return (
     <Shell
       title="Affärer"
-      subtitle="Syntetisk booking: arrangör → hold → offert → bekräftelse"
+      subtitle="Arrangör och scen är separata · hold → offert → bekräftelse"
       links={agencyLinks(agencyId)}
     >
       <form className="panel stack" onSubmit={onCreateOrg}>
@@ -221,8 +267,27 @@ export function AgencyOpportunitiesPage() {
         </button>
       </form>
 
+      <form className="panel stack" onSubmit={onCreateVenue}>
+        <h2>2. Scen</h2>
+        <label>
+          Namn
+          <input required value={venueName} onChange={(e) => setVenueName(e.target.value)} />
+        </label>
+        <label>
+          Stad
+          <input required value={venueCity} onChange={(e) => setVenueCity(e.target.value)} />
+        </label>
+        <label>
+          Adress
+          <input required value={venueAddress} onChange={(e) => setVenueAddress(e.target.value)} />
+        </label>
+        <button className="btn" type="submit">
+          Skapa scen
+        </button>
+      </form>
+
       <form className="panel stack" onSubmit={onCreateOpportunity}>
-        <h2>2. Affärsmöjlighet</h2>
+        <h2>3. Affärsmöjlighet</h2>
         <label>
           Artist
           <select required value={artistId} onChange={(e) => setArtistId(e.target.value)}>
@@ -246,13 +311,24 @@ export function AgencyOpportunitiesPage() {
             ))}
           </select>
         </label>
+        <label>
+          Scen (valfritt)
+          <select value={venueId} onChange={(e) => setVenueId(e.target.value)}>
+            <option value="">Ingen scen ännu</option>
+            {venues.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name} · {v.city}
+              </option>
+            ))}
+          </select>
+        </label>
         <button className="btn" type="submit" disabled={!orgId}>
           Skapa affär med nästa steg
         </button>
       </form>
 
       <div className="panel stack">
-        <h2>3. Hold, offert och bekräftelse</h2>
+        <h2>4. Hold, offert och bekräftelse</h2>
         <label>
           Vald affär
           <select value={selectedOpp} onChange={(e) => setSelectedOpp(e.target.value)}>
@@ -261,12 +337,15 @@ export function AgencyOpportunitiesPage() {
             </option>
             {opps.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.venue_name} · {stageLabel[o.stage] ?? o.stage}
+                {o.venue_name ?? 'Utan scen'} · {stageLabel[o.stage] ?? o.stage}
               </option>
             ))}
           </select>
         </label>
         <div className="row">
+          <button type="button" className="btn btn-ghost" onClick={() => void onAttachVenue()}>
+            Koppla vald scen
+          </button>
           <button type="button" className="btn" onClick={() => void onPlaceHold()}>
             Placera hold
           </button>
@@ -293,6 +372,9 @@ export function AgencyOpportunitiesPage() {
           <button type="button" className="btn" onClick={() => void onConfirm()}>
             Bekräfta spelning
           </button>
+          <Link className="btn btn-ghost" to={`/agency/${agencyId}/calendar`}>
+            Öppna kalender
+          </Link>
         </div>
         {lastGigId ? (
           <p className="muted">
@@ -314,10 +396,10 @@ export function AgencyOpportunitiesPage() {
           return (
             <div className="compact-card" key={o.id}>
               <strong>
-                {o.venue_name} · {o.city}
+                {o.venue_name ?? 'Utan scen'} · {o.city ?? '—'}
               </strong>
               <div className="muted">
-                {stageLabel[o.stage] ?? o.stage}
+                {stageLabel[o.stage] ?? o.stage} · Arrangör skild från {venueLabel(o.venue_id)}
                 {o.next_action_label ? ` · Nästa: ${o.next_action_label}` : ''}
               </div>
               <div className="row" style={{ marginTop: '0.35rem' }}>

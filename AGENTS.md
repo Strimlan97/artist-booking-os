@@ -1,6 +1,6 @@
 # Artist Booking OS — instructions for coding agents
 
-Version 0.3.0 | 2026-12-09 | Status: M01 G1 (+T06 revoke) and M02 synthetic CRM confirm/publish slice implemented locally.
+Version 0.4.0 | 2026-12-09 | Status: M01 G1 (+T06) and M02 CRM (confirm/publish + venues + Kalender) implemented locally.
 
 ## Mission
 Build a Swedish-first booking agency workspace that lets a part-time booking director close profitable gigs within a target of five active hours per week. Start with one band, architect for multiple artists and agencies. Do not invent business facts, provider access, or signed commercial terms.

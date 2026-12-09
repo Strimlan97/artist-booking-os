@@ -21,20 +21,23 @@ Status vocabulary: planned | implemented | tested_passed | tested_failed | block
 | T26 finance capability | capabilities JSON; finance portal hidden | seed only | implemented seed only |
 | T33 backup/audit restore | — | — | planned |
 
-## M02 Booking CRM (synthetic slice)
+## M02 Booking CRM
 
 | Requirement / test | Implementation | Test | Status (2026-12-09) |
 |---|---|---|---|
 | CRM-01 opportunity + next action | `organizations`, `opportunities`, `create_opportunity` | `m02.crm.test.ts` happy path | tested_passed |
 | CRM-02 versioned fixed-fee offer + acceptance evidence | `offers`, `create_offer`, `record_offer_acceptance` | happy path + stale | tested_passed |
-| CRM-03 expiring holds | `holds`, `place_hold` | expired place + expired confirm | tested_passed |
+| CRM-03 expiring holds | `holds`, `place_hold`, calendar expire | expired place/confirm + calendar free | tested_passed |
 | CRM-04 atomic confirm | `confirm_gig` + advisory lock + outbox | happy path, concurrent overlap | tested_passed |
 | T10 discovery→confirm→publish | Affärer UI + `publish_gig_sheet` | happy path | tested_passed |
-| T11 concurrent overlapping confirms | artist advisory lock + conflict check | concurrent test | tested_passed |
+| T11 concurrent overlapping confirms | artist advisory lock + conflict check | concurrent + venues overlap | tested_passed |
 | T12 stale offer after new revision | supersede accepted offers on new revision | stale test | tested_passed |
 | Cross-scope CRM denial | RLS on CRM tables | cross-scope test | tested_passed |
-| Full CRM pipeline UI (orgs/venues/contacts list CRM) | minimal Affärer flow only | — | implemented partial |
-| Calendar / duplicate merge CRM-05 | — | — | planned |
+| Venues (name/city/address), nullable link | `venues`, `venue_id`, `set_opportunity_venue` | `m02.venues.calendar.test.ts` | tested_passed |
+| Agency Kalender (UX /calendar) | `artist_calendar` + Kalender page | venues/calendar tests | tested_passed |
+| Stockholm date boundaries | `stockholm.ts` + calendar projection | NYE boundary test | tested_passed |
+| Holds/unpublished details stay out of portals | agency-only holds/venues/calendar RPC | portal denial assertions | tested_passed |
+| Contacts / CRM-05 dedupe / booker assignments | — | — | planned (queued separately) |
 
 ## Commands executed
-See `knowledge-base/19_CHANGELOG.md` entry 0.3.0.
+See `knowledge-base/19_CHANGELOG.md` entry 0.4.0.

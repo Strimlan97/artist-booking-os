@@ -8,6 +8,7 @@ import { AgencyTodayPage } from './pages/AgencyTodayPage'
 import { AgencyArtistsPage } from './pages/AgencyArtistsPage'
 import { AgencyGigsPage } from './pages/AgencyGigsPage'
 import { AgencyOpportunitiesPage } from './pages/AgencyOpportunitiesPage'
+import { AgencyCalendarPage } from './pages/AgencyCalendarPage'
 import { PortalPage } from './pages/PortalPage'
 
 export default function App() {
@@ -53,6 +54,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <AgencyOpportunitiesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/agency/:agencyId/calendar"
+            element={
+              <RequireAuth>
+                <AgencyCalendarPage />
               </RequireAuth>
             }
           />
