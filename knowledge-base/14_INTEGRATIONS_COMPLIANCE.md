@@ -1,0 +1,24 @@
+# 14 — Integrations, data rights and compliance
+
+INT-01: provider adapters expose typed interfaces; no provider assumed connected. Store secrets server-side encrypted or secret manager, least privilege scopes, separate dev/staging/prod, disconnect/revoke and rotation. Owner explicitly enables live connection. Log sync health and quotas, never tokens. Use mock providers for tests. Check current provider terms, prices, scopes, approval and data rights at implementation; source references in 21.
+
+| Adapter | MVP | Later / considerations |
+|---|---|---|
+| Mail | dedicated Gmail account; manual import or read/draft, explicit send approval | OAuth, incremental history, watch renewal, verified Pub/Sub, reconcile unknown send outcomes; provider verification as needed |
+| Calendar | app-native schedule, optional manual export | Google Calendar free/busy or dedicated artist calendars; minimal scopes, channel expiry, incremental sync, conflict handling; no private titles |
+| Routing | interface + fake fixtures, then licensed routing service | Google Routes/Places live discovery subject to terms; or contracted/self-hosted OSM-based routing with licenses and attribution |
+| Venue research | CSV/manual + allowed public source registry | Ticketmaster Discovery, official directories, permitted search API, rate limits and coverage checks |
+| Artist audience | permissioned CSV/manual export | provider-supported access only; no assumption Spotify for Artists API access |
+| AI | typed structured extraction and drafts, mock in test | configurable model, review processor terms, DPA, regions, retention and training policy |
+| Signing | document draft + manual executed upload | provider adapter with authorized signers and verified webhook |
+| Finance | export and invoice reference | accountant-approved integration with bookkeeping/invoicing platform |
+
+INT-02: Google Maps content subject to storage, derivation and use restrictions; do not use it as a permanent copied venue database or persistent route matrix. Independent own sources or licensed geo data for corridor indexing; if using Google, use approved live route/search workflow, attribution, EEA terms and contract review. No bulk geocoding through public Nominatim instance. Use paid/hosted or self-hosted service with data licenses checked. Adapter stores permitted IDs and own inputs only until policy verified; transient route outputs not written to logs or caches by default. Avoid mixing provider data in prohibited ways.
+
+## GDPR and marketing (review gate, not legal advice)
+- Determine controller/processor roles between agency, artist and providers; documented purpose, lawful basis, data minimization, privacy notice, access/rectification/deletion, objection handling, retention and processor agreements. B2B contacts may be personal data. Avoid sensitive data; private calendar reasons optional and minimized. Conduct risk assessment and assess need for DPIA. No consumer fan data collection in MVP.
+- Swedish Marketing Act sections 19–20 distinguish marketing to natural persons and require a valid stop-contact address even for legal persons. Assess actual recipient and context; do not assume all named work emails are exempt. Default block unknown eligibility and natural-person unsolicited email absent verified consent/applicable exception. Prefer official published booking channel and relevant individually reviewed B2B contact. GDPR lawful basis alone does not override marketing channel rules. Have legal review before live outreach. Respect objections immediately and across sequences, keep minimal suppression for compliance. Avoid tracking pixels and unsolicited mass sends.
+- Source registry tracks rights, access method, attribution, allowed storage, retention, review date and owner. No circumventing paywalls or terms, no scraping personal social profiles at scale. Do not store full copyrighted material unnecessarily; use facts/links and allowed excerpts. User requests for deletion reconcile with accounting/legal retention, document decision.
+- Employment/bisyssla: owner checks current employment agreement, conflict of interest and separate accounts/devices/data as applicable. Contract with artist defines mandate, exclusivity, commercial approvals, payment responsibility, ownership/data return and termination. Do not use employer's data, leads or confidential systems.
+
+INT-03: live integration gate requires tests for expired OAuth, quota, provider outage, duplicate/forged webhook, cursor reset, disconnect, deletion, and permission scope. Webhooks acknowledge durable queue and verify provider authenticity/replay, then re-fetch authoritative data. Calendar app remains source of truth for booking status; provider changes are suggestions until accepted. No sync loops. INT-04: source-specific review and legal approval recorded before live marketing, paid API budget and real PII processing.

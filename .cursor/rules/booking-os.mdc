@@ -1,0 +1,5 @@
+---
+description: Product, authorization and implementation rules for Artist Booking OS
+alwaysApply: true
+---
+Read and follow `AGENTS.md` and `knowledge-base/00_INDEX.md`. Before editing an affected module, read its specification and the security and testing documents. Do not treat proposals as approved commercial decisions. Never weaken tenant isolation or send real messages in development. Update the knowledge base when implementation changes its behavior.
