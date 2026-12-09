@@ -1,5 +1,22 @@
 # 19 — Changelog & upkeep
 
+## 0.3.0 — 2026-12-09
+T06 membership revoke completed; M02 synthetic booking CRM slice added.
+
+Summary: Owner can revoke artist memberships (`revoke_artist_membership` + Artists UI). Revoked managers lose subsequent access to artist rows, publications, documents, storage and `my_workspaces` while keeping the same JWT. CRM flow: create promoter/opportunity with next action, place hold, versioned fixed-fee offer, acceptance evidence, atomic `confirm_gig` (latest terms, approvals, hold validity, schedule conflicts, idempotent outbox), then M01 publish for logistics-only portal view.
+
+Migrations: `20261209210000_m02_crm_and_revoke.sql`. UI: Affärer page, revoke controls, nav update.
+
+Tests executed:
+- `npm run lint` — exit 0, oxlint warnings only
+- `npm run typecheck` — passed
+- `npm run build` — passed
+- `npm run test:rls` — 19/19 passed (includes T06)
+- `npm run test:crm` — 6/6 passed (happy path, expired hold place/confirm, stale offer, concurrent overlap, cross-scope)
+- `npm run test:e2e` — 1/1 passed
+
+Still open: T33 backup/restore, CI, venues/contacts/calendar/dedupe, booker assignments, malware scan beyond `scan_state`.
+
 ## 0.2.0 — 2026-12-09
 M01 Foundation vertical slice implemented on empty repo.
 

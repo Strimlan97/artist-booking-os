@@ -1,10 +1,12 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Shell } from '../components/Shell'
+import { agencyLinks } from '../lib/agencyNav'
 import { supabase } from '../lib/supabase'
 import type { Database } from '../types/database'
 
 type Artist = Database['public']['Tables']['artists']['Row']
+type Membership = Database['public']['Tables']['artist_memberships']['Row']
 
 type InviteResult = {
   invitation_id: string
@@ -15,6 +17,7 @@ type InviteResult = {
 export function AgencyArtistsPage() {
   const { agencyId = '' } = useParams()
   const [artists, setArtists] = useState<Artist[]>([])
+  const [memberships, setMemberships] = useState<Membership[]>([])
   const [stageName, setStageName] = useState('')
   const [homeCity, setHomeCity] = useState('Stockholm')
   const [inviteArtistId, setInviteArtistId] = useState('')
@@ -24,29 +27,26 @@ export function AgencyArtistsPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const links = [
-    { to: `/agency/${agencyId}/today`, label: 'Idag' },
-    { to: `/agency/${agencyId}/artists`, label: 'Artister' },
-    { to: `/agency/${agencyId}/gigs`, label: 'Spelningar' },
-  ]
-
   async function reload() {
-    const { data, error: err } = await supabase
-      .from('artists')
-      .select('*')
-      .eq('agency_id', agencyId)
-      .order('stage_name')
-    if (err) {
+    const [artistsRes, memRes] = await Promise.all([
+      supabase.from('artists').select('*').eq('agency_id', agencyId).order('stage_name'),
+      supabase
+        .from('artist_memberships')
+        .select('*')
+        .eq('agency_id', agencyId)
+        .order('created_at', { ascending: false }),
+    ])
+    if (artistsRes.error) {
       setError('Kunde inte hämta artister.')
       return
     }
-    setArtists(data ?? [])
-    if (!inviteArtistId && data?.[0]) setInviteArtistId(data[0].id)
+    setArtists(artistsRes.data ?? [])
+    setMemberships(memRes.data ?? [])
+    if (!inviteArtistId && artistsRes.data?.[0]) setInviteArtistId(artistsRes.data[0].id)
   }
 
   useEffect(() => {
     void reload()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agencyId])
 
   async function onCreateArtist(e: FormEvent) {
@@ -89,8 +89,29 @@ export function AgencyArtistsPage() {
     setMessage('Inbjudan skapad. Visa token för mottagaren (ingen e-post skickas).')
   }
 
+  async function onRevoke(membershipId: string) {
+    setError(null)
+    setMessage(null)
+    const { error: err } = await supabase.rpc('revoke_artist_membership', {
+      p_membership_id: membershipId,
+      p_reason: 'Owner revoke from UI',
+    })
+    if (err) {
+      setError('Kunde inte återkalla medlemskap.')
+      return
+    }
+    setMessage('Medlemskap återkallat. Portalen tappar åtkomst vid nästa begäran.')
+    await reload()
+  }
+
+  const artistName = (id: string) => artists.find((a) => a.id === id)?.stage_name ?? id
+
   return (
-    <Shell title="Artister" subtitle="Skapa artist och bjud in management/medlem" links={links}>
+    <Shell
+      title="Artister"
+      subtitle="Skapa artist, bjud in och återkalla åtkomst"
+      links={agencyLinks(agencyId)}
+    >
       <form className="panel stack" onSubmit={onCreateArtist}>
         <h2>Ny artist</h2>
         <label>
@@ -112,7 +133,32 @@ export function AgencyArtistsPage() {
         {artists.map((a) => (
           <div className="compact-card" key={a.id}>
             <strong>{a.stage_name}</strong>
-            <div className="muted">{a.home_city ?? '—'} · {a.status}</div>
+            <div className="muted">
+              {a.home_city ?? '—'} · {a.status}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="panel">
+        <h2>Medlemskap</h2>
+        {memberships.length === 0 ? <p className="muted">Inga medlemskap.</p> : null}
+        {memberships.map((m) => (
+          <div className="compact-row" key={m.id}>
+            <div>
+              <strong>{m.user_id.slice(0, 8)}…</strong>
+              <div className="muted">
+                {artistName(m.artist_id)} · {m.role === 'management' ? 'Management' : 'Medlem'} ·{' '}
+                {m.status === 'active' ? 'aktiv' : 'återkallad'}
+              </div>
+            </div>
+            {m.status === 'active' ? (
+              <button type="button" className="btn btn-ghost" onClick={() => void onRevoke(m.id)}>
+                Återkalla
+              </button>
+            ) : (
+              <span className="badge badge-danger">Återkallad</span>
+            )}
           </div>
         ))}
       </div>
@@ -168,9 +214,6 @@ export function AgencyArtistsPage() {
               })}
             </p>
             <div className="token-box">{lastInvite.raw_token}</div>
-            <p className="muted">
-              Mottagaren loggar in med samma e-post och öppnar /invite/accept
-            </p>
           </div>
         ) : null}
       </form>

@@ -5,8 +5,8 @@ Start with security and daily workflow, not all AI agents. No delivery estimates
 | Milestone | Status | Scope | Exit criteria |
 |---|---|---|---|
 | M00 Discovery | accepted (2026-12-09) | inspect repo, confirm stack, decide name and scope, synthetic fixtures, requirements traceability | docs-only repo → React/TS/Supabase recorded; traceability started; no production data |
-| M01 Foundation | in progress / G1 core tested (2026-12-09) | auth, tenant/artist membership, invitations, scoped agency/management/member routes, RLS, storage, safe projections, audit | G1 T01–T05,T07–T08 + E2E passed; T06 revoke UI and T33 backup still open |
-| M02 Booking CRM | not started | artist, organization, venue, contacts, opportunities, pipeline, offers/holds, booking confirmation, calendar, publications | G2 core; complete synthetic booking journey |
+| M01 Foundation | accepted for G1 core (2026-12-09) | auth, tenant/artist membership, invitations, scoped agency/management/member routes, RLS, storage, safe projections, audit | T01–T08 + T06 revoke passed; T33 backup still open; CI still open |
+| M02 Booking CRM | in progress / G2 core tested (2026-12-09) | artist, organization, venue, contacts, opportunities, pipeline, offers/holds, booking confirmation, calendar, publications | Synthetic org→hold→offer→confirm→publish passed (T10–T12 subset); venues/contacts/calendar/dedupe still open |
 | M03 Shared operations | not started | artist/management dashboard, availability, approvals, riders, gig sheet, tasks, finance basic | management can coordinate only assigned artist; published logistics and optional finance validated |
 | M04 Venue Intelligence | not started | source registry, CSV import, dedupe, structured research, evidence and fit, review queue | source-backed leads, no fake contacts, rights checks |
 | M05 Tour Optimizer | not started | anchor trigger, route adapter, corridor search, schedule validation, marginal economics, candidate map/list | G3 route tests; fictional Stockholm/Malmö scenario reproducible |
@@ -21,11 +21,15 @@ Before contract: build M01–M02 with synthetic artist, demo portal, manual CRM 
 ## First implementation ticket set
 - FND-01 done — inspect repository, record stack and migration strategy; initialize traceability file.
 - FND-02 done — schema for agencies, artists, memberships, invitations; scoped composite FKs and indexes.
-- FND-03 done (revoke UI deferred) — auth/role context and invitation acceptance; wrong recipient/reuse/expiry tested.
+- FND-03 done — auth/role context, invitation acceptance, membership revoke; wrong recipient/reuse/expiry/T06 tested.
 - FND-04 done — internal sample gig and portal publication projection; portal denied on internal tables.
 - FND-05 done — private storage policies and safe document read; seeded fake document, cross-scope tests.
 - FND-06 done — separate agency/management/member routes; Swedish aurora shell; real test identities.
 - FND-07 done for local gate — lint/typecheck/build/RLS/E2E run; docs updated. CI pipeline still open.
+
+## M02 ticket notes (2026-12-09)
+- Done: organizations, opportunities (+ private notes), holds, versioned offers, acceptance evidence, atomic `confirm_gig`, outbox `gig.confirmed`, Affärer UI, reuse M01 publish.
+- Open: venue/contact entities, full pipeline board, calendar, CRM-05 dedupe/merge, booker assignment scope, CI.
 
 ## Definition of done
 Requirement linked to code/test, UI loading/empty/error states, permission tested with direct requests, migration reviewed, no secret or PII leak, logs redacted, docs updated, rollback explained, manual acceptance steps, actual test results, open risks. New features default disabled if external effect or commercial commitment. Owner approves material decisions, not every code choice.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Shell } from '../components/Shell'
+import { agencyLinks } from '../lib/agencyNav'
 import { supabase } from '../lib/supabase'
 import type { Database } from '../types/database'
 
@@ -38,19 +39,13 @@ export function AgencyTodayPage() {
     }
   }, [agencyId])
 
-  const links = [
-    { to: `/agency/${agencyId}/today`, label: 'Idag' },
-    { to: `/agency/${agencyId}/artists`, label: 'Artister' },
-    { to: `/agency/${agencyId}/gigs`, label: 'Spelningar' },
-  ]
-
   return (
-    <Shell title={agencyName || 'Byrå'} subtitle="Byråworkspace" links={links}>
+    <Shell title={agencyName || 'Byrå'} subtitle="Byråworkspace" links={agencyLinks(agencyId)}>
       {error ? <p className="error">{error}</p> : null}
       <div className="panel">
         <h2>Beslutskö (demo)</h2>
         <p className="muted">
-          M01 visar behörighet och publicering. CRM, outreach och turnéoptimering kommer senare.
+          M02: skapa affärer under Affärer, bekräfta gig och publicera spelkort under Spelningar.
         </p>
         <div className="row">
           <span className="badge badge-ok">{artists.length} artister</span>

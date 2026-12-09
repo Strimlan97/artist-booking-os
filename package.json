@@ -1,7 +1,7 @@
 {
   "name": "artist-booking-os",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"
@@ -16,6 +16,7 @@
     "typecheck": "npm --prefix web run typecheck",
     "build": "npm --prefix web run build",
     "test:rls": "npm --prefix web run test:rls",
+    "test:crm": "npm --prefix web run test:crm",
     "test:e2e": "npm --prefix web run test:e2e",
     "setup:local": "npx supabase start && node scripts/write-env.mjs && npx supabase db reset && node scripts/seed.mjs"
   },

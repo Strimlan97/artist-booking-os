@@ -7,6 +7,7 @@ import { AcceptInvitePage } from './pages/AcceptInvitePage'
 import { AgencyTodayPage } from './pages/AgencyTodayPage'
 import { AgencyArtistsPage } from './pages/AgencyArtistsPage'
 import { AgencyGigsPage } from './pages/AgencyGigsPage'
+import { AgencyOpportunitiesPage } from './pages/AgencyOpportunitiesPage'
 import { PortalPage } from './pages/PortalPage'
 
 export default function App() {
@@ -44,6 +45,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <AgencyArtistsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/agency/:agencyId/opportunities"
+            element={
+              <RequireAuth>
+                <AgencyOpportunitiesPage />
               </RequireAuth>
             }
           />

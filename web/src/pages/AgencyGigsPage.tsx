@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Shell } from '../components/Shell'
+import { agencyLinks } from '../lib/agencyNav'
 import { supabase } from '../lib/supabase'
 import type { Database } from '../types/database'
 
@@ -21,12 +22,6 @@ export function AgencyGigsPage() {
   const [title, setTitle] = useState('Malmö Hall Demo')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  const links = [
-    { to: `/agency/${agencyId}/today`, label: 'Idag' },
-    { to: `/agency/${agencyId}/artists`, label: 'Artister' },
-    { to: `/agency/${agencyId}/gigs`, label: 'Spelningar' },
-  ]
 
   async function reload() {
     const [artistsRes, gigsRes, intRes, comRes, pubRes] = await Promise.all([
@@ -93,7 +88,11 @@ export function AgencyGigsPage() {
   }
 
   return (
-    <Shell title="Spelningar" subtitle="Interna noter och gage stannar i byrån" links={links}>
+    <Shell
+      title="Spelningar"
+      subtitle="Interna noter och gage stannar i byrån"
+      links={agencyLinks(agencyId)}
+    >
       <form className="panel stack" onSubmit={onCreate}>
         <h2>Skapa exempelspelning</h2>
         <label>

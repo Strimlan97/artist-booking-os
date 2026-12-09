@@ -24,7 +24,9 @@ Open `http://127.0.0.1:5173`. Seeded accounts (passwords in `scripts/seed.mjs`):
 ## Demo flow
 1. Sign in as owner → create artist → create invitation (token shown in UI; no email sent).
 2. Sign in/sign up as invitee with the same email → Acceptera inbjudan with the token.
-3. Owner publishes a gig sheet under Spelningar. Manager/member portals see logistics only; internal notes and fees stay in the agency workspace.
+3. Under Affärer: create promoter → opportunity → hold → offer → acceptance evidence → confirm gig.
+4. Under Spelningar: publish gig sheet. Manager/member portals see logistics only after publish.
+5. Under Artister: Återkalla removes portal access on the next request (same signed-in session).
 
 ## Checks
 ```powershell
@@ -32,6 +34,7 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test:rls
+npm run test:crm
 npm run test:e2e
 ```
 

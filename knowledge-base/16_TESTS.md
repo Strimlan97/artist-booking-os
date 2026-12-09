@@ -1,6 +1,6 @@
 # 16 — Testing & acceptance gates
 
-Every requirement needs traceability to tests and implementation status. M01 G1 subset executed 2026-12-09 against local Supabase with real user JWTs (`web/tests/rls.authz.test.ts`, `web/tests/e2e.foundation.spec.ts`). Remaining rows stay planned until their milestone. Use unit tests for deterministic logic, database integration with real JWTs and separate tenants, browser E2E for workflows, contract tests with fake providers, and adversarial AI fixtures. Never use live mailbox or paid APIs in CI. Negative tests are release blockers.
+Every requirement needs traceability to tests and implementation status. M01 G1 (incl. T06) and M02 CRM core (T10–T12 subset) executed 2026-12-09 against local Supabase with real user JWTs (`web/tests/rls.authz.test.ts`, `web/tests/t06.revoke.test.ts`, `web/tests/m02.crm.test.ts`, `web/tests/e2e.foundation.spec.ts`). Remaining rows stay planned until their milestone. Use unit tests for deterministic logic, database integration with real JWTs and separate tenants, browser E2E for workflows, contract tests with fake providers, and adversarial AI fixtures. Never use live mailbox or paid APIs in CI. Negative tests are release blockers.
 
 | ID | Scenario | Expected |
 |---|---|---|
